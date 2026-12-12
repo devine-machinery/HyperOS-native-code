@@ -1,3 +1,5 @@
 *.glsl
 *.spv
 shader_index.json
+uniform_layouts.json
+optics_fp32_preview.png

@@ -12,7 +12,7 @@ Independent HyperOS 4 reverse engineering and an experimental Android graphics S
 | platform | ELF64/AArch64 inspection and native ABI diagnostics |
 | weather | EGL renderer, user-supplied Xiaomi atmospheric shaders, WeatherProvider client |
 | hardware | Read-only CIT-derived battery SOH, UFS life estimates and device probes |
-| hardwarelab | Glass-styled read-only hardware diagnostics app, original Xiaomi press-light probe |
+| hardwarelab | Glass-styled read-only hardware diagnostics app, original Xiaomi shader probes |
 | demo | Glass Lab Android application |
 | research | Reconstructed functions, analysis scripts and technical notes |
 | tests | JVM and optional Mesa EGL shader tests |
@@ -120,11 +120,11 @@ See [Hardware SDK](hardware/README.md) for SOH calculation, UFS life codes and r
 
 ## Devine Hardware Lab
 
-See [hardwarelab](hardwarelab/README.md). Build with `gradle :hardwarelab:assembleDebug`. Includes four tabs, battery telemetry, CIT-derived SOH calculator, UFS, sensor/camera/display diagnostics, native ABI and original Xiaomi press-light shader test using a local firmware library. UI uses Devine Glass; full original HyperMaterial is not yet integrated.
+See [hardwarelab](hardwarelab/README.md). Build with `gradle :hardwarelab:assembleDebug`. Includes four tabs, battery telemetry, CIT-derived SOH calculator, UFS, sensor/camera/display diagnostics, native ABI and original Xiaomi press-light and two-pass optical shader tests using a local firmware library. UI uses Devine Glass; full original HyperMaterial is not yet integrated.
 
 ## Research
 
-[HyperMaterial shader research](research/hypermaterial/README.md) includes local extraction tools and reproducible original press-light EGL test.
+[HyperMaterial shader research](research/hypermaterial/README.md) includes local extraction tools and reproducible original press-light EGL test and SPIR-V uniform reflection. The optical experiment uses the original shader algorithms with FP32 adaptation where necessary.
 
 See [research](research/README.md): Launcher .311/.338/.1029, SurfaceFlinger client transitions, DeviceLevel V2, Joyose, SecurityCore, Gallery, Weather, Flutter ABI, HyperSurface and CIT 2.0.5. Rust, Dart, C++, Java pseudocode and Python tools are provided. Reconstructed functions are not original Xiaomi source and are not a drop-in replacement. See per-module limitations.
 

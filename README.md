@@ -11,6 +11,7 @@ Independent HyperOS 4 reverse engineering and an experimental Android graphics S
 | glass | AGSL Soft Glass analogue, shared backdrop, CPU fallback |
 | platform | ELF64/AArch64 inspection and native ABI diagnostics |
 | weather | EGL renderer, user-supplied Xiaomi atmospheric shaders, WeatherProvider client |
+| hardware | Read-only CIT-derived battery SOH, UFS life estimates and device probes |
 | demo | Glass Lab Android application |
 | research | Reconstructed functions, analysis scripts and technical notes |
 | tests | JVM and optional Mesa EGL shader tests |
@@ -27,10 +28,11 @@ git clone https://github.com/devine-machinery/HyperOS-native-code.git
 Copy the desired module directories into your Android project, or include their checkout paths in settings.gradle.kts:
 
 ```kotlin
-include(":glass", ":platform", ":weather")
+include(":glass", ":platform", ":weather", ":hardware")
 project(":glass").projectDir = file("HyperOS-native-code/glass")
 project(":platform").projectDir = file("HyperOS-native-code/platform")
 project(":weather").projectDir = file("HyperOS-native-code/weather")
+project(":hardware").projectDir = file("HyperOS-native-code/hardware")
 ```
 
 Adjust paths to the actual checkout. In app/build.gradle.kts:
@@ -41,6 +43,7 @@ dependencies {
     // Optional:
     implementation(project(":platform"))
     implementation(project(":weather"))
+    implementation(project(":hardware"))
 }
 ```
 
@@ -49,7 +52,7 @@ Requirements: Android API 26+, compileSdk 35, JDK 17; this project uses Gradle 8
 ### Build AAR and demo
 
 ```bash
-gradle :glass:assembleRelease :platform:assembleRelease :weather:assembleRelease :demo:assembleDebug
+gradle :glass:assembleRelease :platform:assembleRelease :weather:assembleRelease :hardware:assembleRelease :demo:assembleDebug
 ```
 
 Download the successful workflow artifact from [Actions](https://github.com/devine-machinery/HyperOS-native-code/actions). Or copy the generated AAR files from each module's build/outputs/aar/ into your app/libs directory.
@@ -59,6 +62,7 @@ dependencies {
     implementation(files("libs/glass-release.aar"))
     // implementation(files("libs/platform-release.aar"))
     // implementation(files("libs/weather-release.aar"))
+    // implementation(files("libs/hardware-release.aar"))
 }
 ```
 
@@ -109,14 +113,19 @@ val weather = WeatherData.read(context, "Минск")
 
 Run file and provider I/O on a worker thread. Supply a valid Android Surface to SkyRenderer.open(surface, width, height), call draw(mode, humidityFraction, elevation) on the same rendering thread and close() at teardown. Import verifies exact shader hashes; unsupported versions are rejected. Provider schema and access can differ by firmware. Full native MajesticGL is not integrated.
 
+### Hardware diagnostics
+
+See [Hardware SDK](hardware/README.md) for SOH calculation, UFS life codes and read-only diagnostic nodes. No privilege escalation or writes; device access may be restricted. The module does not obtain privileged battery health values automatically.
+
 ## Research
 
-See [research](research/README.md): Launcher .311/.338/.1029, SurfaceFlinger client transitions, DeviceLevel V2, Joyose, SecurityCore, Gallery, Weather, Flutter ABI and HyperSurface. Rust, Dart, C++, Java pseudocode and Python tools are provided. Reconstructed functions are not original Xiaomi source and are not a drop-in replacement. See per-module limitations.
+See [research](research/README.md): Launcher .311/.338/.1029, SurfaceFlinger client transitions, DeviceLevel V2, Joyose, SecurityCore, Gallery, Weather, Flutter ABI, HyperSurface and CIT 2.0.5. Rust, Dart, C++, Java pseudocode and Python tools are provided. Reconstructed functions are not original Xiaomi source and are not a drop-in replacement. See per-module limitations.
 
 ## Tests
 
 ```bash
 bash tests/run-host-tests.sh
+bash tests/run-hardware-tests.sh
 python3 tests/test-glass-glsl-proxy.py
 ```
 

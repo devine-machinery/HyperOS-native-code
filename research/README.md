@@ -3,6 +3,7 @@
 Devine Machinery / ChatGPT-assisted research. All reconstructions are independent semantic sketches, not original Xiaomi source or usable private ABI declarations.
 
 ## Scope
+- [CIT 2.0.5](cit/README.md): battery SOH, UFS lifetime, optical zoom diagnostics and device-specific test configuration.
 - Launcher 8.01.03.311, .338 and .1029: gesture velocity, transition tokens, parallel springs, dock and monochrome gates, SurfaceFlinger integration.
 - DeviceLevel V2: property 1 Low / 2 Mid / 3 High / 4 Ultra; actual runtime values must be checked on the device.
 - Joyose 2.5.46 and SecurityCore 4.4.6.1: target FPS selection, dynamic performance, MiWLC, desktop and dock gates.

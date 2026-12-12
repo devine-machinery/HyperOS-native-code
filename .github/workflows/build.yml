@@ -10,12 +10,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: bash tests/run-host-tests.sh
+      - run: bash tests/run-hardware-tests.sh
       - uses: android-actions/setup-android@v3
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle --no-daemon :glass:assembleRelease :platform:assembleRelease :weather:assembleRelease :demo:assembleDebug
+      - run: gradle --no-daemon :glass:assembleRelease :platform:assembleRelease :weather:assembleRelease :hardware:assembleRelease :demo:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Devine-Hyper-SDK
@@ -23,5 +24,6 @@ jobs:
             glass/build/outputs/aar/*.aar
             platform/build/outputs/aar/*.aar
             weather/build/outputs/aar/*.aar
+            hardware/build/outputs/aar/*.aar
             demo/build/outputs/apk/debug/*.apk
           if-no-files-found: error

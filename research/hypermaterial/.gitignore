@@ -1,0 +1,3 @@
+*.glsl
+*.spv
+shader_index.json

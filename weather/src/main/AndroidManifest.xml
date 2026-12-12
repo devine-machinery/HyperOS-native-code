@@ -1,0 +1,3 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries><package android:name="com.miui.weather2"/><provider android:authorities="weather"/></queries>
+</manifest>

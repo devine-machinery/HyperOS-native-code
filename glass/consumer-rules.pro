@@ -1,1 +1,1 @@
--keep class devine.hyper.glass.GlassGpu33 { *; }
+# No reflective access or JNI is used in the glass module.

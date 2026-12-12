@@ -1,0 +1,1 @@
+-keep class devine.hyper.glass.GlassGpu33 { *; }

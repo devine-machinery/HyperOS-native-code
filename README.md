@@ -2,35 +2,63 @@
 
 Independent reverse-engineering research and experimental Android SDK by **Devine Machinery**, developed with AI assistance from ChatGPT.
 
-This project studies Xiaomi HyperOS native architecture, Flutter/Dart AOT, Rust runtime, SurfaceFlinger integration, device capability gates, multimedia and atmospheric rendering. It is not affiliated with Xiaomi.
+Studies Xiaomi HyperOS native architecture, Flutter/Dart AOT, Rust runtime, SurfaceFlinger integration, device capability gates, multimedia and atmospheric rendering. Not affiliated with Xiaomi.
 
-## SDK
+## SDK: Devine Soft Glass
 
-Devine Hyper SDK 0.1 alpha provides a standalone Soft Glass implementation (AGSL on Android 13+, CPU fallback on Android 8+). This is an independently authored visual analogue, **not Xiaomi's proprietary Impeller HyperMaterial implementation**.
+Standalone AGSL renderer (Android 13+) with shared CPU blur fallback (Android 8+). This is an independently authored visual analogue, **not Xiaomi's proprietary Impeller HyperMaterial implementation**.
 
-## Integration
+Features: shared downscaled backdrop, refraction, chromatic dispersion, tint, saturation, rim light, bloom approximation, press response.
 
-Clone the repository and include the glass module in your Android project's `settings.gradle.kts`:
+### Integrate (Kotlin DSL)
+
+```sh
+git clone https://github.com/devine-machinery/HyperOS-native-code.git
+```
+
+In your project's `settings.gradle.kts` (adjust the path to your checkout):
 
 ```kotlin
 include(":glass")
-project(":glass").projectDir = file("path/to/HyperOS-native-code/glass")
+project(":glass").projectDir = file("HyperOS-native-code/glass")
 ```
 
-In `app/build.gradle.kts`:
-
+In app/build.gradle.kts:
 ```kotlin
 dependencies {
     implementation(project(":glass"))
 }
 ```
 
-Build with JDK 17, Android SDK 35, Gradle 8.9:
+Build with JDK 17, Android SDK 35, Gradle 8.9 and AGP 8.7.3:
 ```sh
 gradle :glass:assembleRelease
 ```
 
-The AAR can be copied into `app/libs` and integrated with `implementation(files("libs/glass-release.aar"))`.
+Or copy glass/build/outputs/aar/glass-release.aar to app/libs:
+```kotlin
+implementation(files("libs/glass-release.aar"))
+```
+
+### Usage (Kotlin / AndroidView / miuix)
+
+```kotlin
+import devine.hyper.glass.GlassHost
+import devine.hyper.glass.GlassPanel
+import devine.hyper.glass.GlassStyle
+
+val host = GlassHost(context)
+host.scene().addView(backgroundView, FrameLayout.LayoutParams(-1, -1))
+val panel = GlassPanel(context)
+panel.setStyle(GlassStyle.softLight().withOptics(18f, 8f, .7f, .28f, .8f))
+host.overlay().addView(panel, FrameLayout.LayoutParams(-1, 180).apply {
+    gravity = Gravity.BOTTOM
+})
+panel.addView(TextView(context).apply { text = "Soft Glass" })
+host.refresh()
+```
+
+Use AndroidView in Compose to host this View hierarchy. Keep glass panels in overlay(), not scene(). The example height is pixels; convert dp in production. On dynamic backgrounds call refresh() or setLiveRefresh(true, 24). CPU mode provides simplified fixed blur; hardware surfaces, DRM and other apps' windows are not captured. Android runtime compatibility is unverified.
 
 ## Research scope
 

@@ -1,51 +1,78 @@
 # HyperOS Native Code
 
-Independent reverse-engineering research and experimental Android SDK by **Devine Machinery**, developed with AI assistance from ChatGPT.
+**Created by [Devine Machinery](https://github.com/devine-machinery), with AI-assisted research and development by ChatGPT (OpenAI).**
 
-Studies Xiaomi HyperOS native architecture, Flutter/Dart AOT, Rust runtime, SurfaceFlinger integration, device capability gates, multimedia and atmospheric rendering. Not affiliated with Xiaomi.
+Independent HyperOS 4 reverse engineering and an experimental Android graphics SDK. Not an official Xiaomi project.
 
-## SDK: Devine Soft Glass
+## Devine Hyper SDK · v0.1.0-alpha
 
-Standalone AGSL renderer (Android 13+) with shared CPU blur fallback (Android 8+). This is an independently authored visual analogue, **not Xiaomi's proprietary Impeller HyperMaterial implementation**.
+| Module | Function |
+| --- | --- |
+| glass | AGSL Soft Glass analogue, shared backdrop, CPU fallback |
+| platform | ELF64/AArch64 inspection and native ABI diagnostics |
+| weather | EGL renderer, user-supplied Xiaomi atmospheric shaders, WeatherProvider client |
+| demo | Glass Lab Android application |
+| research | Reconstructed functions, analysis scripts and technical notes |
+| tests | JVM and optional Mesa EGL shader tests |
 
-Features: shared downscaled backdrop, refraction, chromatic dispersion, tint, saturation, rim light, bloom approximation, press response.
+Soft Glass is an independently authored AGSL approximation, not the original proprietary Xiaomi Impeller HyperMaterial backend. Android runtime compatibility and native weather access remain experimental. No root required for the implemented SDK.
 
-### Integrate (Kotlin DSL)
+## Integration
 
-```sh
+Clone:
+```bash
 git clone https://github.com/devine-machinery/HyperOS-native-code.git
 ```
 
-In your project's `settings.gradle.kts` (adjust the path to your checkout):
+Copy the desired module directories into your Android project, or include their checkout paths in settings.gradle.kts:
 
 ```kotlin
-include(":glass")
+include(":glass", ":platform", ":weather")
 project(":glass").projectDir = file("HyperOS-native-code/glass")
+project(":platform").projectDir = file("HyperOS-native-code/platform")
+project(":weather").projectDir = file("HyperOS-native-code/weather")
 ```
 
-In app/build.gradle.kts:
+Adjust paths to the actual checkout. In app/build.gradle.kts:
+
 ```kotlin
 dependencies {
     implementation(project(":glass"))
+    // Optional:
+    implementation(project(":platform"))
+    implementation(project(":weather"))
 }
 ```
 
-Build with JDK 17, Android SDK 35, Gradle 8.9 and AGP 8.7.3:
-```sh
-gradle :glass:assembleRelease
+Requirements: Android API 26+, compileSdk 35, JDK 17; this project uses Gradle 8.9 and Android Gradle Plugin 8.7.3. GPU glass uses Android 13+ RuntimeShader. On earlier Android versions the fallback is CPU blur.
+
+### Build AAR and demo
+
+```bash
+gradle :glass:assembleRelease :platform:assembleRelease :weather:assembleRelease :demo:assembleDebug
 ```
 
-Or copy glass/build/outputs/aar/glass-release.aar to app/libs:
+Download the successful workflow artifact from [Actions](https://github.com/devine-machinery/HyperOS-native-code/actions). Or copy the generated AAR files from each module's build/outputs/aar/ into your app/libs directory.
+
 ```kotlin
-implementation(files("libs/glass-release.aar"))
+dependencies {
+    implementation(files("libs/glass-release.aar"))
+    // implementation(files("libs/platform-release.aar"))
+    // implementation(files("libs/weather-release.aar"))
+}
 ```
 
-### Usage (Kotlin / AndroidView / miuix)
+No Maven or JitPack publication yet; do not use invented artifact coordinates.
+
+### Soft Glass in Android / Compose / miuix
 
 ```kotlin
 import devine.hyper.glass.GlassHost
 import devine.hyper.glass.GlassPanel
 import devine.hyper.glass.GlassStyle
+import android.widget.FrameLayout
+import android.widget.TextView
+import android.view.Gravity
 
 val host = GlassHost(context)
 host.scene().addView(backgroundView, FrameLayout.LayoutParams(-1, -1))
@@ -58,10 +85,45 @@ panel.addView(TextView(context).apply { text = "Soft Glass" })
 host.refresh()
 ```
 
-Use AndroidView in Compose to host this View hierarchy. Keep glass panels in overlay(), not scene(). The example height is pixels; convert dp in production. On dynamic backgrounds call refresh() or setLiveRefresh(true, 24). CPU mode provides simplified fixed blur; hardware surfaces, DRM and other apps' windows are not captured. Android runtime compatibility is unverified.
+Attach host to your view hierarchy or return it from AndroidView in Compose. Height 180 is pixels; convert dp in production. Keep panels in overlay(), not scene(). For changing backgrounds call refresh() or setLiveRefresh(true, 24). CPU mode offers simplified fixed blur. SurfaceView content, protected buffers and other apps' windows are not captured.
 
-## Research scope
+### Platform diagnostics
 
-Launcher .311/.338/.1029, DeviceLevel V2, SurfaceFlinger, Joyose, SecurityCore, Weather 18.0.1.5, Gallery 5.4.3.12 and native Flutter/HyperSurface ABI. Reconstructed pseudocode is not original vendor source. Addresses are build-specific. Static analysis is not proof of device behavior.
+```kotlin
+import devine.hyper.platform.HyperPlatform
+val report = HyperPlatform.report()
+```
 
-Original proprietary APKs, native binaries, model weights and extracted assets are not redistributed. Use your own firmware copies for reproducibility. No claim of official SDK compatibility, and no license is asserted over Xiaomi code.
+Static inspection only, not a call to private Xiaomi API. Run off the UI thread.
+
+### Weather
+
+```kotlin
+import devine.hyper.weather.WeatherShaders
+import devine.hyper.weather.WeatherData
+import devine.hyper.weather.SkyRenderer
+
+WeatherShaders.importInstalled(context)
+val weather = WeatherData.read(context, "Минск")
+```
+
+Run file and provider I/O on a worker thread. Supply a valid Android Surface to SkyRenderer.open(surface, width, height), call draw(mode, humidityFraction, elevation) on the same rendering thread and close() at teardown. Import verifies exact shader hashes; unsupported versions are rejected. Provider schema and access can differ by firmware. Full native MajesticGL is not integrated.
+
+## Research
+
+See [research](research/README.md): Launcher .311/.338/.1029, SurfaceFlinger client transitions, DeviceLevel V2, Joyose, SecurityCore, Gallery, Weather, Flutter ABI and HyperSurface. Rust, Dart, C++, Java pseudocode and Python tools are provided. Reconstructed functions are not original Xiaomi source and are not a drop-in replacement. See per-module limitations.
+
+## Tests
+
+```bash
+bash tests/run-host-tests.sh
+python3 tests/test-glass-glsl-proxy.py
+```
+
+Second command requires Mesa/EGL. A translated GLSL test is not a real Android AGSL test. GitHub CI builds AAR/APK; check actual workflow status.
+
+## Third-party rights
+
+Original Xiaomi APKs, proprietary native binaries, extracted shader assets, neural model weights and complete disassembly dumps are not redistributed. Analysis tools operate on your own copies. Xiaomi/HyperOS are third-party trademarks. No redistribution license for Xiaomi code is claimed. No open-source license for this SDK has been selected by its owner yet.
+
+Author: Devine Machinery. AI-assisted implementation and research: ChatGPT.

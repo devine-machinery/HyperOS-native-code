@@ -1,0 +1,4 @@
+# Native ABI
+System Flutter: HYPER_FLUTTER_INTERFACE 640 bytes (8-byte size + 79 slots). Weather Flutter: 648 (size + 80 slots). The last weather slot is shell_holder_update_platform_callbacks. Matching names do not prove ABI compatibility. Raw values in ELF are pre-relocation.
+HyperSurface: createOnlineSurfaceViewWithPosition 0xd338 receives x0 token, x1 surface_id, w2 width, w3 height, x4 indirect unique_ptr-like callback, s0 x, s1 y. Calls HYPER_create_surface_view_with_position. Window delivered asynchronously; SurfaceCreated 0x11550 obtains SurfaceControl::getSurface. Weather MainScene::createSurface 0x11812c uses same register contract; nativeWindowCreated 0x11b574 calls WeatherScene::setWindow(int,int,void*). Providing ANativeWindow directly is an untested hypothesis.
+Runtime JAR: one Empty class, no runtime implementation.

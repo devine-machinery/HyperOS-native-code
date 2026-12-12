@@ -2,4 +2,16 @@
 **/build/
 local.properties
 *.apk
+*.aar
 *.so
+*.dex
+*.jar
+*.npz
+*.tflite
+*.xz
+*.debug
+*.elf
+*.asm
+__pycache__/
+*.pyc
+xiaomi15_sf_report.txt

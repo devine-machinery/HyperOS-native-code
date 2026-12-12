@@ -1,0 +1,2 @@
+# Joyose / SecurityCore
+DEX code_item offsets refer to Joyose 2.5.46 and SecurityCore 4.4.6.1-4-261130. Pseudocode only. MiWLC model is 31 -> 22 -> 22 -> 22 -> 1; exported weights and normalization are to be derived locally from your own APK (not included). Proprietary GPU profiles remain opaque. The decoder does not reconstruct Java/Kotlin, exception tables or local variables. No thermal policy, FPS or device-level modification is performed.

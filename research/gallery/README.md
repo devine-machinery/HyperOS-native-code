@@ -1,0 +1,2 @@
+# Gallery 5.4.3.12-1116-cn
+Static analysis of 17 native libraries. Gain Map format recognition (Adobe, Apple, ISO 21496-1, Xiaomi), HDR SurfaceControl interfaces, media SDK and HEIF/RAW. libheif version 1.20.1 recovered from getters. Main Dart/Rust libraries lack mini debug symbols, so complete internal feature gates are not reconstructed. No original vendor source, images, ICC or model data included.

@@ -1,0 +1,34 @@
+// Reconstructed pseudocode, NOT original Xiaomi source. Obfuscated identifiers renamed.
+// DEX code offsets refer to supplied APKs, offsets inside code are 16-bit code units.
+// Joyose: Lx0/d;->a(ZIIIII)I, code_item=0x26896c.
+int selectTargetFps(boolean adaptive, int calculated, int sdk, int displayHz, int limit, int afme) {
+    if (adaptive && calculated > 0) return calculated;
+    int candidate = sdk > 0 ? sdk : calculated > 0 ? calculated : 60;
+    if (afme > 0) candidate = afme;
+    if (limit > 0) candidate = limit;
+    return displayHz >= 60 ? Math.min(displayHz, candidate) : candidate;
+}
+// Joyose Lq0/a;->g()Z code_item=0x2363f0.
+boolean dynamicPerformance() {
+    boolean supported = getBooleanProperty("persist.sys.smartop.support_dynamic_performance", false);
+    int defaultStatus = Settings.Global.getInt(resolver, "DYNAMIC_PERFORMANCE_DEFAULT_STATUS", 0);
+    int status = Settings.Global.getInt(resolver, "DYNAMIC_PERFORMANCE_STATUS", defaultStatus);
+    return (supported && status == 1) || internalSmartOpFlag(); // g0/h0.j2 reads boolean T
+}
+// SecurityCore SettingsFeatures.isSupportMiuiDesktopMode, code_item=0x1e12e4. Normal path only.
+boolean supportMiuiDesktopMode(Context ctx) {
+    return Build.IS_TABLET && UserHandle.myUserId() == 0
+        && SystemProperties.getBoolean("ro.config.miui_desktop_mode_enabled", false)
+        && DeviceLevel.TOTAL_RAM >= 8 && isNonKidMode(ctx) && supportFreeform();
+}
+// SecurityCore MiuiDockUtils.isDockSupport code_item=0x1e04ec, and getSecurityCenterSettings 0x1e0464
+boolean dockSupport(Context ctx) {
+    Bundle extras = new Bundle(); extras.putBoolean("default", false);
+    // null -> false, returned bundle read by same feature key; exception -> false.
+    Bundle r = ctx.getContentResolver().call(Uri.parse("content://com.miui.securitycenter.remoteprovider"), "isFeatureSupport", "is_miui_dock_support", extras);
+    return r != null && r.getBoolean("is_miui_dock_support", false);
+}
+// SecurityCore SettingsFeatures.isSupportOverview code_item=0x1e140c.
+boolean supportOverview(Context ctx) {
+    return Settings.Global.getInt(ctx.getContentResolver(), "miui_multiple_split_resolved_max_stages", 3) > 3;
+}
